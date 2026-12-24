@@ -1,3 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Genaro Aurelio Antonio Pacheco (Gaap72)
+ * SPDX-License-Identifier: MIT
+ * https://github.com/Gaap72/pruebas-e2e-tienda · gaap72-fp-536821be80
+ */
+
 :root {
   --fondo: #faf8f4;
   --superficie: #ffffff;
@@ -830,4 +836,14 @@ select[aria-invalid="true"] {
   .acciones-formulario .btn {
     width: 100%;
   }
+}
+
+.credito-autor {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.credito-autor a {
+  color: inherit;
 }

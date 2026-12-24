@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Genaro Aurelio Antonio Pacheco (Gaap72)
+# SPDX-License-Identifier: MIT
+# https://github.com/Gaap72/pruebas-e2e-tienda · gaap72-fp-536821be80
 """Pruebas E2E del catálogo: búsqueda, filtros por categoría y detalle de producto."""
 
 import pytest
