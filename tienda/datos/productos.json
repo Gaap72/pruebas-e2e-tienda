@@ -1,0 +1,134 @@
+[
+  {
+    "id": "cuaderno-punteado-a5",
+    "sku": "TP-001",
+    "nombre": "Cuaderno Punteado A5",
+    "categoria": "Cuadernos",
+    "precio": 190,
+    "stock": 24,
+    "color": "#B85038",
+    "icono": "cuaderno",
+    "descripcion": "Cuaderno de 160 páginas punteadas en papel marfil de 100 g/m², encuadernación cosida con apertura plana de 180 grados."
+  },
+  {
+    "id": "libreta-kraft-bolsillo",
+    "sku": "TP-002",
+    "nombre": "Libreta Kraft de Bolsillo",
+    "categoria": "Cuadernos",
+    "precio": 95,
+    "stock": 40,
+    "color": "#A67C52",
+    "icono": "libreta",
+    "descripcion": "Libreta compacta tamaño A6 con cubierta kraft reciclada, 64 páginas lisas y esquinas redondeadas para notas diarias."
+  },
+  {
+    "id": "bitacora-tapa-dura",
+    "sku": "TP-003",
+    "nombre": "Bitácora Tapa Dura",
+    "categoria": "Cuadernos",
+    "precio": 250,
+    "stock": 18,
+    "color": "#2E6F5E",
+    "icono": "bitacora",
+    "descripcion": "Bitácora de pasta rígida forrada en tela, 192 páginas numeradas con índice, cinta separadora y bolsillo interior."
+  },
+  {
+    "id": "pluma-gel-05",
+    "sku": "TP-004",
+    "nombre": "Pluma de Gel Negra 0.5 mm",
+    "categoria": "Escritura",
+    "precio": 45,
+    "stock": 65,
+    "color": "#2A343F",
+    "icono": "pluma",
+    "descripcion": "Pluma de punta fina de 0.5 mm con tinta de secado rápido que evita manchas en papel grueso o fino."
+  },
+  {
+    "id": "juego-plumones-pastel",
+    "sku": "TP-005",
+    "nombre": "Juego de 6 Plumones Pastel",
+    "categoria": "Escritura",
+    "precio": 165,
+    "stock": 30,
+    "color": "#C97B63",
+    "icono": "plumones",
+    "descripcion": "Seis marcatextos de doble punta (biselada y fina) en tonos suaves que no traspasan la hoja."
+  },
+  {
+    "id": "portaminas-metalico-07",
+    "sku": "TP-006",
+    "nombre": "Portaminas Metálico 0.7 mm",
+    "categoria": "Escritura",
+    "precio": 120,
+    "stock": 22,
+    "color": "#4A5A6A",
+    "icono": "portaminas",
+    "descripcion": "Cuerpo de aluminio equilibrado con agarre texturizado, borrador integrado y minas HB incluidas."
+  },
+  {
+    "id": "estuche-lona-minimalista",
+    "sku": "TP-007",
+    "nombre": "Estuche de Lona Minimalista",
+    "categoria": "Organización",
+    "precio": 150,
+    "stock": 27,
+    "color": "#5B6D5B",
+    "icono": "estuche",
+    "descripcion": "Estuche resistente de lona de algodón con cierre metálico y capacidad para hasta veinte instrumentos de escritura."
+  },
+  {
+    "id": "organizador-escritorio-bambu",
+    "sku": "TP-008",
+    "nombre": "Organizador de Escritorio",
+    "categoria": "Organización",
+    "precio": 310,
+    "stock": 14,
+    "color": "#8C6239",
+    "icono": "organizador",
+    "descripcion": "Organizador modular de bambú natural con cuatro compartimentos para cuadernos, plumas y notas adhesivas."
+  },
+  {
+    "id": "separadores-magneticos",
+    "sku": "TP-009",
+    "nombre": "Set de 4 Separadores Magnéticos",
+    "categoria": "Organización",
+    "precio": 80,
+    "stock": 50,
+    "color": "#3D5A80",
+    "icono": "separadores",
+    "descripcion": "Cuatro marcadores de página imantados con acabado mate que sujetan varias hojas sin doblarlas."
+  },
+  {
+    "id": "notas-adhesivas-paleta",
+    "sku": "TP-010",
+    "nombre": "Notas Adhesivas Paleta Neutra",
+    "categoria": "Papel y notas",
+    "precio": 75,
+    "stock": 45,
+    "color": "#B08968",
+    "icono": "notas",
+    "descripcion": "Bloque de 200 notas reposicionables en cuatro tonos neutros con adhesivo suave que no deja residuos."
+  },
+  {
+    "id": "cintas-washi-geometricas",
+    "sku": "TP-011",
+    "nombre": "Trío de Cintas Washi Geométricas",
+    "categoria": "Papel y notas",
+    "precio": 110,
+    "stock": 33,
+    "color": "#6D597A",
+    "icono": "washi",
+    "descripcion": "Tres rollos de cinta de papel de arroz de 15 mm con patrones geométricos para decorar agendas y proyectos."
+  },
+  {
+    "id": "planificador-semanal-mesa",
+    "sku": "TP-012",
+    "nombre": "Planificador Semanal de Escritorio",
+    "categoria": "Papel y notas",
+    "precio": 100,
+    "stock": 29,
+    "color": "#2E6F5E",
+    "icono": "planificador",
+    "descripcion": "Bloc horizontal de 52 hojas desprendibles sin fechas fijas, con espacio para prioridades, tareas y notas."
+  }
+]

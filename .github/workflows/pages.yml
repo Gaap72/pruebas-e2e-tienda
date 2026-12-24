@@ -1,0 +1,78 @@
+name: Publicar tienda demo en GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "docs/**"
+      - "tienda/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Verificar tienda y pruebas antes de publicar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+
+      - name: Verificar estilo con ruff
+        run: python -m ruff check .
+
+      - name: Instalar Chromium de Playwright
+        run: python -m playwright install --with-deps chromium
+
+      - name: Ejecutar suite de escritorio, accesibilidad y unitarias
+        run: |
+          python -B -m pytest -p no:cacheprovider -m "not bugs and not movil" \
+            --output=resultados/escritorio \
+            --junitxml=resultados/informes/junit-escritorio.xml
+
+      - name: Ejecutar suite móvil (Pixel 7)
+        run: |
+          python -B -m pytest -p no:cacheprovider -m movil \
+            --output=resultados/movil \
+            --junitxml=resultados/informes/junit-movil.xml
+
+  desplegar:
+    needs: verificar
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Empaquetar carpeta docs/
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

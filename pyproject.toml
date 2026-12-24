@@ -1,0 +1,35 @@
+[project]
+name = "pruebas-e2e-tienda"
+version = "1.0.0"
+description = "Suite de pruebas automáticas E2E con Playwright y pytest sobre una tienda demo en línea."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+authors = [{ name = "Genaro Aurelio Antonio Pacheco" }]
+
+[project.optional-dependencies]
+dev = [
+  "playwright>=1.50.0",
+  "pytest>=8.3.0",
+  "pytest-playwright>=0.7.0",
+  "ruff>=0.9.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["pruebas"]
+addopts = "--screenshot=only-on-failure --full-page-screenshot --tracing=retain-on-failure --output=resultados/evidencias --junitxml=resultados/junit.xml"
+markers = [
+  "humo: pruebas críticas rápidas de los flujos principales",
+  "regresion: cobertura completa de flujos y validaciones",
+  "accesibilidad: comprobaciones básicas de accesibilidad y foco",
+  "movil: pruebas responsive en emulación de dispositivo móvil",
+  "bugs: pruebas del modo con errores (?bugs=1), excluidas por defecto",
+  "unitaria: pruebas rápidas sin navegador de scripts, selectores y lógica JS",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

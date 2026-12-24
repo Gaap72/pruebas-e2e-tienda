@@ -1,0 +1,21 @@
+# Evidencias y reportes de ejecución
+resultados/
+test-results/
+playwright-report/
+*.zip
+
+# Python y herramientas
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+.coverage
+htmlcov/
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

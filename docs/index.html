@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9C%8F%EF%B8%8F%3C/text%3E%3C/svg%3E">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Papelería Tinta y Papel — Tienda Demo para Pruebas E2E</title>
+    <meta
+      name="description"
+      content="Tienda en línea ficticia de papelería diseñada como entorno de demostración para pruebas automáticas E2E con Playwright y pytest."
+    />
+    <link rel="stylesheet" href="css/estilos.css" />
+  </head>
+  <body data-app-lista="false">
+    <a class="enlace-saltar" href="#contenido-principal">Saltar al contenido principal</a>
+
+    <div
+      id="indicador-bugs"
+      class="banner-bugs oculto"
+      data-testid="indicador-bugs"
+      role="status"
+    >
+      Modo con errores activo (?bugs=1): se inyectan 3 fallos controlados para demostrar la
+      detección de la suite E2E.
+    </div>
+
+    <header class="encabezado">
+      <div class="contenedor encabezado-interno">
+        <div class="marca-bloque">
+          <a href="#catalogo" class="marca-enlace" id="enlace-marca">
+            <span class="marca-emblema" aria-hidden="true">TP</span>
+            <span>
+              <strong class="marca-nombre">Papelería Tinta y Papel</strong>
+              <span class="marca-subtitulo">Tienda demo · Sin cobros reales</span>
+            </span>
+          </a>
+        </div>
+
+        <nav class="navegacion" aria-label="Navegación principal">
+          <button
+            type="button"
+            class="nav-btn activo"
+            data-vista="catalogo"
+            data-testid="nav-catalogo"
+            aria-current="page"
+          >
+            Catálogo
+          </button>
+          <button
+            type="button"
+            class="nav-btn"
+            data-vista="carrito"
+            data-testid="nav-carrito"
+          >
+            Carrito
+            <span class="insignia-contador" data-testid="contador-carrito">0</span>
+          </button>
+          <button
+            type="button"
+            class="nav-btn"
+            data-vista="sesion"
+            data-testid="nav-sesion"
+          >
+            Mi cuenta
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenido-principal" class="contenedor principal" tabindex="-1">
+      <div class="cabecera-pagina">
+        <h1 id="titulo-pagina" data-testid="titulo-pagina">Catálogo de papelería</h1>
+        <p class="subtitulo-pagina" id="subtitulo-pagina">
+          Envío gratis en compras de $500.00 o más. Usa el cupón <strong>BIENVENIDA10</strong> para
+          obtener 10 % de descuento.
+        </p>
+      </div>
+
+      <div
+        id="mensaje-estado"
+        class="mensaje-estado oculto"
+        data-testid="mensaje-estado"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <!-- VISTA 1: CATÁLOGO -->
+      <section id="vista-catalogo" class="vista" aria-labelledby="titulo-catalogo-sec">
+        <h2 id="titulo-catalogo-sec" class="sr-only">Exploración de productos</h2>
+
+        <div class="barra-filtros">
+          <div class="campo-busqueda">
+            <label for="buscador-input">Buscar productos</label>
+            <input
+              id="buscador-input"
+              type="search"
+              data-testid="buscador-input"
+              placeholder="Ej. cuaderno, pluma, bambú..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div
+            class="grupo-categorias"
+            role="group"
+            aria-label="Filtrar por categoría"
+            data-testid="filtro-categorias"
+          >
+            <button
+              type="button"
+              class="btn-categoria activo"
+              data-categoria="Todas"
+              data-testid="categoria-todas"
+              aria-pressed="true"
+            >
+              Todas
+            </button>
+            <button
+              type="button"
+              class="btn-categoria"
+              data-categoria="Cuadernos"
+              data-testid="categoria-cuadernos"
+              aria-pressed="false"
+            >
+              Cuadernos
+            </button>
+            <button
+              type="button"
+              class="btn-categoria"
+              data-categoria="Escritura"
+              data-testid="categoria-escritura"
+              aria-pressed="false"
+            >
+              Escritura
+            </button>
+            <button
+              type="button"
+              class="btn-categoria"
+              data-categoria="Organización"
+              data-testid="categoria-organizacion"
+              aria-pressed="false"
+            >
+              Organización
+            </button>
+            <button
+              type="button"
+              class="btn-categoria"
+              data-categoria="Papel y notas"
+              data-testid="categoria-papel-y-notas"
+              aria-pressed="false"
+            >
+              Papel y notas
+            </button>
+          </div>
+        </div>
+
+        <p class="contador-resultados" data-testid="contador-resultados" aria-live="polite"></p>
+
+        <div id="grid-productos" class="grid-productos" data-testid="grid-productos"></div>
+
+        <div id="catalogo-vacio" class="estado-vacio oculto" data-testid="catalogo-vacio">
+          <p>No encontramos artículos que coincidan con tu búsqueda.</p>
+          <button
+            type="button"
+            class="btn btn-secundario"
+            id="limpiar-filtros"
+            data-testid="limpiar-filtros"
+          >
+            Mostrar todos los productos
+          </button>
+        </div>
+
+        <div
+          id="catalogo-error"
+          class="estado-vacio estado-error oculto"
+          data-testid="catalogo-error"
+          role="alert"
+        >
+          <p>No se pudo cargar el catálogo de productos. Intenta recargar o reintentar.</p>
+          <button
+            type="button"
+            class="btn btn-secundario"
+            id="reintentar-catalogo"
+            data-testid="reintentar-catalogo"
+          >
+            Reintentar carga
+          </button>
+        </div>
+      </section>
+
+      <!-- VISTA 2: CARRITO -->
+      <section
+        id="vista-carrito"
+        class="vista oculto"
+        data-testid="vista-carrito"
+        aria-labelledby="titulo-carrito-sec"
+      >
+        <h2 id="titulo-carrito-sec" class="titulo-seccion">Artículos seleccionados</h2>
+
+        <div id="carrito-vacio" class="estado-vacio oculto" data-testid="carrito-vacio">
+          <p>Tu carrito está vacío. Agrega artículos desde el catálogo para continuar.</p>
+          <button
+            type="button"
+            class="btn btn-primario"
+            id="carrito-ir-catalogo"
+            data-testid="carrito-ir-catalogo"
+          >
+            Explorar catálogo
+          </button>
+        </div>
+
+        <div id="carrito-contenido" class="layout-carrito oculto">
+          <div class="columna-lista">
+            <div class="aviso-envio" id="aviso-envio" data-testid="aviso-envio" role="status"></div>
+            <ul id="lista-carrito" class="lista-carrito" data-testid="lista-carrito"></ul>
+          </div>
+
+          <aside class="tarjeta-resumen" aria-label="Resumen de compra">
+            <h2 class="titulo-resumen">Resumen del pedido</h2>
+
+            <form id="form-cupon" class="form-cupon" novalidate>
+              <label for="cupon-input">Código de cupón</label>
+              <div class="cupon-fila">
+                <input
+                  id="cupon-input"
+                  type="text"
+                  data-testid="cupon-input"
+                  placeholder="Ej. BIENVENIDA10"
+                  autocomplete="off"
+                />
+                <button
+                  type="submit"
+                  class="btn btn-secundario"
+                  data-testid="aplicar-cupon"
+                >
+                  Aplicar
+                </button>
+              </div>
+              <div class="cupon-acciones">
+                <button
+                  type="button"
+                  id="quitar-cupon"
+                  class="btn-enlace oculto"
+                  data-testid="quitar-cupon"
+                >
+                  Quitar cupón
+                </button>
+              </div>
+              <p
+                id="cupon-mensaje"
+                class="cupon-mensaje"
+                data-testid="cupon-mensaje"
+                role="status"
+                aria-live="polite"
+              ></p>
+            </form>
+
+            <dl class="totales-lista">
+              <div class="total-fila">
+                <dt>Subtotal</dt>
+                <dd data-testid="resumen-subtotal">$0.00</dd>
+              </div>
+              <div class="total-fila">
+                <dt>Descuento</dt>
+                <dd data-testid="resumen-descuento">-$0.00</dd>
+              </div>
+              <div class="total-fila">
+                <dt>Envío</dt>
+                <dd data-testid="resumen-envio">$0.00</dd>
+              </div>
+              <div class="total-fila total-final">
+                <dt>Total</dt>
+                <dd data-testid="resumen-total">$0.00</dd>
+              </div>
+            </dl>
+
+            <button
+              type="button"
+              id="ir-a-pago"
+              class="btn btn-primario btn-ancho"
+              data-testid="ir-a-pago"
+            >
+              Continuar al pago simulado
+            </button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VISTA 3: PAGO SIMULADO -->
+      <section
+        id="vista-pago"
+        class="vista oculto"
+        data-testid="vista-pago"
+        aria-labelledby="titulo-pago-sec"
+      >
+        <div class="aviso-demo" data-testid="aviso-pago-demo" role="note">
+          <strong>Entorno de demostración:</strong> este formulario de pago es completamente
+          simulado, no realiza ningún cobro ni solicita números de tarjeta bancaria.
+        </div>
+
+        <h2 id="titulo-pago-sec" class="titulo-seccion">Datos de envío y pago simulado</h2>
+
+        <form id="form-pago" class="formulario-tarjeta" data-testid="form-pago" novalidate>
+          <div class="campo-form">
+            <label for="pago-nombre">Nombre completo</label>
+            <input
+              id="pago-nombre"
+              name="nombre"
+              type="text"
+              required
+              data-testid="pago-nombre"
+              aria-describedby="error-pago-nombre"
+              placeholder="Ej. Ana Morales"
+              autocomplete="name"
+            />
+            <span
+              id="error-pago-nombre"
+              class="mensaje-error"
+              data-testid="error-pago-nombre"
+              role="alert"
+            ></span>
+          </div>
+
+          <div class="campo-form">
+            <label for="pago-correo">Correo electrónico</label>
+            <input
+              id="pago-correo"
+              name="correo"
+              type="email"
+              required
+              data-testid="pago-correo"
+              aria-describedby="error-pago-correo"
+              placeholder="nombre@ejemplo.com"
+              autocomplete="email"
+            />
+            <span
+              id="error-pago-correo"
+              class="mensaje-error"
+              data-testid="error-pago-correo"
+              role="alert"
+            ></span>
+          </div>
+
+          <div class="campo-form">
+            <label for="pago-direccion">Dirección de envío</label>
+            <input
+              id="pago-direccion"
+              name="direccion"
+              type="text"
+              required
+              data-testid="pago-direccion"
+              aria-describedby="error-pago-direccion"
+              placeholder="Calle Ejemplo 123, Col. Centro"
+              autocomplete="street-address"
+            />
+            <span
+              id="error-pago-direccion"
+              class="mensaje-error"
+              data-testid="error-pago-direccion"
+              role="alert"
+            ></span>
+          </div>
+
+          <div class="campo-form">
+            <label for="pago-cp">Código postal (5 dígitos)</label>
+            <input
+              id="pago-cp"
+              name="cp"
+              type="text"
+              inputmode="numeric"
+              required
+              data-testid="pago-cp"
+              aria-describedby="error-pago-cp"
+              placeholder="Ej. 06000"
+              autocomplete="postal-code"
+            />
+            <span
+              id="error-pago-cp"
+              class="mensaje-error"
+              data-testid="error-pago-cp"
+              role="alert"
+            ></span>
+          </div>
+
+          <div class="campo-form">
+            <label for="pago-metodo">Método de pago simulado</label>
+            <select
+              id="pago-metodo"
+              name="metodo"
+              data-testid="pago-metodo"
+              aria-describedby="error-pago-metodo"
+            >
+              <option value="Pago simulado (sin cobro)">Pago simulado (sin cobro)</option>
+              <option value="Transferencia simulada (demo)">Transferencia simulada (demo)</option>
+              <option value="Contra entrega simulada (demo)">Contra entrega simulada (demo)</option>
+            </select>
+            <span
+              id="error-pago-metodo"
+              class="mensaje-error"
+              data-testid="error-pago-metodo"
+              role="alert"
+            ></span>
+          </div>
+
+          <div class="pago-resumen-barra">
+            <span>Total a simular:</span>
+            <strong data-testid="pago-resumen-total">$0.00</strong>
+          </div>
+
+          <div class="acciones-formulario">
+            <button
+              type="button"
+              id="volver-carrito"
+              class="btn btn-secundario"
+              data-testid="volver-carrito"
+            >
+              Volver al carrito
+            </button>
+            <button
+              type="submit"
+              id="confirmar-pedido"
+              class="btn btn-primario"
+              data-testid="confirmar-pedido"
+            >
+              Confirmar pedido simulado
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- VISTA 4: CONFIRMACIÓN -->
+      <section
+        id="vista-confirmacion"
+        class="vista oculto"
+        data-testid="vista-confirmacion"
+        aria-labelledby="titulo-confirmacion-sec"
+      >
+        <div class="tarjeta-confirmacion">
+          <h2 id="titulo-confirmacion-sec" class="titulo-seccion">¡Gracias por tu pedido de prueba!</h2>
+          <p class="texto-confirmacion">
+            Tu pedido simulado se registró correctamente. Número de pedido:
+            <strong class="numero-pedido" data-testid="numero-pedido"></strong>
+          </p>
+
+          <dl class="detalle-pedido">
+            <div>
+              <dt>Cliente</dt>
+              <dd data-testid="confirmacion-cliente"></dd>
+            </div>
+            <div>
+              <dt>Dirección</dt>
+              <dd data-testid="confirmacion-direccion"></dd>
+            </div>
+            <div>
+              <dt>Método de pago</dt>
+              <dd data-testid="confirmacion-metodo"></dd>
+            </div>
+            <div>
+              <dt>Total simulado</dt>
+              <dd data-testid="confirmacion-total"></dd>
+            </div>
+          </dl>
+
+          <ul
+            id="confirmacion-articulos"
+            class="lista-confirmacion"
+            data-testid="confirmacion-articulos"
+          ></ul>
+
+          <button
+            type="button"
+            id="volver-catalogo"
+            class="btn btn-primario"
+            data-testid="volver-catalogo"
+          >
+            Seguir comprando
+          </button>
+        </div>
+      </section>
+
+      <!-- VISTA 5: SESIÓN DE PRUEBA -->
+      <section
+        id="vista-sesion"
+        class="vista oculto"
+        data-testid="vista-sesion"
+        aria-labelledby="titulo-sesion-sec"
+      >
+        <div class="aviso-demo" data-testid="aviso-sesion-demo" role="note">
+          <strong>Cuenta ficticia de prueba:</strong> usa <code>demo@ejemplo.com</code> y contraseña
+          <code>demo1234</code>. Los datos se guardan únicamente en el navegador
+          (<code>localStorage</code>).
+        </div>
+
+        <h2 id="titulo-sesion-sec" class="titulo-seccion">Acceso de usuario de prueba</h2>
+
+        <form id="form-sesion" class="formulario-tarjeta" data-testid="form-sesion" novalidate>
+          <div class="campo-form">
+            <label for="sesion-correo">Correo de prueba</label>
+            <input
+              id="sesion-correo"
+              type="email"
+              required
+              data-testid="sesion-correo"
+              placeholder="demo@ejemplo.com"
+              autocomplete="username"
+            />
+          </div>
+
+          <div class="campo-form">
+            <label for="sesion-contrasena">Contraseña de prueba</label>
+            <input
+              id="sesion-contrasena"
+              type="password"
+              required
+              data-testid="sesion-contrasena"
+              placeholder="demo1234"
+              autocomplete="current-password"
+            />
+          </div>
+
+          <p
+            id="sesion-error"
+            class="mensaje-error"
+            data-testid="sesion-error"
+            role="alert"
+          ></p>
+
+          <button
+            type="submit"
+            class="btn btn-primario"
+            data-testid="sesion-enviar"
+          >
+            Iniciar sesión de prueba
+          </button>
+        </form>
+
+        <div id="panel-usuario-activo" class="formulario-tarjeta oculto">
+          <p class="usuario-activo" data-testid="usuario-activo"></p>
+          <button
+            type="button"
+            id="sesion-cerrar"
+            class="btn btn-secundario"
+            data-testid="sesion-cerrar"
+          >
+            Cerrar sesión
+          </button>
+
+          <div class="historial-bloque">
+            <h3>Pedidos simulados recientes</h3>
+            <ul id="historial-pedidos" class="lista-historial" data-testid="historial-pedidos"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL DETALLE DE PRODUCTO -->
+    <div
+      id="modal-detalle"
+      class="modal-fondo oculto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detalle-titulo"
+      data-testid="detalle-producto"
+    >
+      <div class="modal-caja">
+        <button
+          type="button"
+          class="modal-cerrar"
+          id="detalle-cerrar"
+          data-testid="detalle-cerrar"
+          aria-label="Cerrar detalle del producto"
+        >
+          ✕
+        </button>
+
+        <div class="modal-grid">
+          <div class="modal-imagen-wrap">
+            <img
+              id="detalle-imagen"
+              data-testid="detalle-imagen"
+              src=""
+              alt=""
+              width="320"
+              height="200"
+            />
+          </div>
+
+          <div class="modal-info">
+            <span class="etiqueta-categoria" id="detalle-categoria" data-testid="detalle-categoria"></span>
+            <h2 id="detalle-titulo" data-testid="detalle-titulo"></h2>
+            <p class="detalle-sku" id="detalle-sku" data-testid="detalle-sku"></p>
+            <p class="detalle-precio" id="detalle-precio" data-testid="detalle-precio"></p>
+            <p class="detalle-descripcion" id="detalle-descripcion" data-testid="detalle-descripcion"></p>
+
+            <div class="detalle-compra">
+              <div class="campo-cantidad-inline">
+                <label for="detalle-cantidad">Cantidad</label>
+                <input
+                  id="detalle-cantidad"
+                  type="number"
+                  min="1"
+                  max="20"
+                  step="1"
+                  value="1"
+                  data-testid="detalle-cantidad"
+                  aria-describedby="detalle-error"
+                />
+              </div>
+              <button
+                type="button"
+                id="detalle-agregar"
+                class="btn btn-primario"
+                data-testid="detalle-agregar"
+              >
+                Agregar al carrito
+              </button>
+            </div>
+            <p
+              id="detalle-error"
+              class="mensaje-error"
+              data-testid="detalle-error"
+              role="alert"
+            ></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="pie">
+      <div class="contenedor pie-interno">
+        <p>
+          Papelería Tinta y Papel · Tienda ficticia para demostración de automatización QA con
+          Playwright y pytest.
+        </p>
+        <p>Sin servidor propio · Estado local en el navegador · No realiza cobros reales.</p>
+      </div>
+    </footer>
+
+    <script src="js/logica.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

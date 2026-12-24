@@ -1,0 +1,109 @@
+name: Pruebas E2E
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas-e2e:
+    name: Suite E2E (escritorio, móvil y unitarias)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+
+      - name: Verificar estilo con ruff
+        run: python -m ruff check .
+
+      - name: Instalar Chromium de Playwright
+        run: python -m playwright install --with-deps chromium
+
+      - name: Ejecutar pruebas de escritorio, accesibilidad y unitarias
+        run: |
+          python -B -m pytest -p no:cacheprovider -m "not bugs and not movil" \
+            --output=resultados/escritorio \
+            --junitxml=resultados/informes/junit-escritorio.xml
+
+      - name: Ejecutar pruebas móviles (Pixel 7)
+        if: always()
+        run: |
+          python -B -m pytest -p no:cacheprovider -m movil \
+            --output=resultados/movil \
+            --junitxml=resultados/informes/junit-movil.xml
+
+      - name: Publicar resumen en GitHub Step Summary
+        if: always()
+        run: |
+          if [ -f resultados/informes/junit-escritorio.xml ]; then
+            python scripts/resumen.py resultados/informes/junit-escritorio.xml \
+              --titulo "Suite escritorio, accesibilidad y unitarias" \
+              --salida "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f resultados/informes/junit-movil.xml ]; then
+            python scripts/resumen.py resultados/informes/junit-movil.xml \
+              --titulo "Suite móvil (Pixel 7)" \
+              --salida "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Subir evidencias si hay fallos
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-e2e
+          path: resultados/
+          if-no-files-found: ignore
+
+  deteccion-bugs:
+    name: Verificación de detección de errores (?bugs=1)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+
+      - name: Instalar Chromium de Playwright
+        run: python -m playwright install --with-deps chromium
+
+      - name: Ejecutar pruebas dedicadas al modo con errores (?bugs=1)
+        run: |
+          python -B -m pytest -p no:cacheprovider -m bugs \
+            --output=resultados/bugs \
+            --junitxml=resultados/informes/junit-bugs.xml
+
+      - name: Publicar resumen de detección de bugs
+        if: always()
+        run: |
+          if [ -f resultados/informes/junit-bugs.xml ]; then
+            python scripts/resumen.py resultados/informes/junit-bugs.xml \
+              --titulo "Detección de fallos controlados (?bugs=1)" \
+              --salida "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Subir evidencias si falla la detección
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-modo-bugs
+          path: resultados/
+          if-no-files-found: ignore
